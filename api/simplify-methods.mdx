@@ -1,0 +1,170 @@
+---
+title: "Simplify Methods"
+description: "Reduce a Gematria struct cipher scores to their numerological root using digit-sum reduction."
+---
+
+The simplify methods reduce each cipher score down to a single value whose digits are all 3, 6, or 9 — the root values of Tesla's 3-6-9 numerology. Internally they delegate to the package-level [`Simplify`](/api/simplify) function.
+
+## Gematria.Simplify
+
+```go
+func (s Gematria) Simplify() Gematria
+```
+
+Returns a new `Gematria` value with every cipher field replaced by its simplified form. The original `Gematria` is not mutated.
+
+```go
+g := gematria.FromString("andrei")
+// g.English == 306, g.Simple == 51, g.Jewish == 139 …
+
+simplified := g.Simplify()
+// simplified.English == 9
+// simplified.Simple  == 6
+// simplified.Jewish  == 4  (1+3+9=13 → 1+3=4, but 4 is not 3/6/9 — stops at 9 iterations)
+// simplified.Mystery == 5
+// simplified.Majestic == 9
+// simplified.Eights  == 5
+```
+
+<Note>
+`Simplify()` returns a new `Gematria` — the original value is unchanged. Assign the result to use the simplified scores.
+</Note>
+
+---
+
+## Individual simplified accessors
+
+Each method applies the package-level `Simplify` to a single cipher field. If `Simplify` returns an error, the method discards it and returns `0`.
+
+### SimplifiedSimple
+
+```go
+func (s Gematria) SimplifiedSimple() uint64
+```
+
+Simplifies `Gematria.Simple`.
+
+```go
+g := gematria.FromString("andrei")
+// g.Simple == 51  →  5+1 = 6
+fmt.Println(g.SimplifiedSimple()) // 6
+```
+
+---
+
+### SimplifiedEnglish
+
+```go
+func (s Gematria) SimplifiedEnglish() uint64
+```
+
+Simplifies `Gematria.English`.
+
+```go
+g := gematria.FromString("andrei")
+// g.English == 306  →  3+0+6 = 9
+fmt.Println(g.SimplifiedEnglish()) // 9
+```
+
+---
+
+### SimplifiedJewish
+
+```go
+func (s Gematria) SimplifiedJewish() uint64
+```
+
+Simplifies `Gematria.Jewish`.
+
+```go
+g := gematria.FromString("andrei")
+// g.Jewish == 139  →  1+3+9 = 13  →  1+3 = 4
+fmt.Println(g.SimplifiedJewish()) // 4
+```
+
+---
+
+### SimplifiedMystery
+
+```go
+func (s Gematria) SimplifiedMystery() uint64
+```
+
+Simplifies `Gematria.Mystery`.
+
+```go
+g := gematria.FromString("andrei")
+// g.Mystery == 2264  →  2+2+6+4 = 14  →  1+4 = 5
+fmt.Println(g.SimplifiedMystery()) // 5
+```
+
+---
+
+### SimplifiedMajestic
+
+```go
+func (s Gematria) SimplifiedMajestic() uint64
+```
+
+Simplifies `Gematria.Majestic`.
+
+```go
+g := gematria.FromString("andrei")
+// g.Majestic == 153  →  1+5+3 = 9
+fmt.Println(g.SimplifiedMajestic()) // 9
+```
+
+---
+
+### SimplifiedEights
+
+```go
+func (s Gematria) SimplifiedEights() uint64
+```
+
+Simplifies `Gematria.Eights`.
+
+```go
+g := gematria.FromString("andrei")
+// g.Eights == 338  →  3+3+8 = 14  →  1+4 = 5
+fmt.Println(g.SimplifiedEights()) // 5
+```
+
+---
+
+## Summary table
+
+| Method | Input field | "andrei" raw | "andrei" simplified |
+|---|---|---|---|
+| `SimplifiedSimple()` | `Simple` | 51 | 6 |
+| `SimplifiedEnglish()` | `English` | 306 | 9 |
+| `SimplifiedJewish()` | `Jewish` | 139 | 4 |
+| `SimplifiedMystery()` | `Mystery` | 2264 | 5 |
+| `SimplifiedMajestic()` | `Majestic` | 153 | 9 |
+| `SimplifiedEights()` | `Eights` | 338 | 5 |
+
+---
+
+## Relationship to the package-level Simplify
+
+Every `SimplifiedXxx` method is a thin wrapper:
+
+```go
+func (s Gematria) SimplifiedEnglish() (i uint64) {
+    i, _ = Simplify(s.English)
+    return
+}
+```
+
+The struct method discards the error and returns `0` on failure. If you need the error, call the package-level function directly:
+
+```go
+simplified, err := gematria.Simplify(g.English)
+if err != nil {
+    // handle error
+}
+```
+
+<Tip>
+Use `Gematria.Simplify()` when you want all six fields reduced at once. Use the individual `SimplifiedXxx()` methods when you only need a single cipher's root value.
+</Tip>

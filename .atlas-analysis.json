@@ -1,0 +1,83 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Gematria",
+  "projectDescription": "A zero-dependency Go library for calculating gematria scores of strings across six distinct ciphers: English, Jewish, Simple, Mystery, Majestic, and Eights.",
+  "theme": "luma",
+  "primaryColor": "#6c6c6c",
+  "lightColor": "#505050",
+  "darkColor": "#bdbdbd",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Ciphers",
+            "pages": ["ciphers/overview", "ciphers/english", "ciphers/jewish", "ciphers/simple", "ciphers/majestic", "ciphers/mystery", "ciphers/eights"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/simplification", "guides/combinations", "guides/error-handling"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": ["api/from-string", "api/new-gematria", "api/gematria-struct"]
+          },
+          {
+            "group": "Methods",
+            "pages": ["api/simplify-methods", "api/combination-methods", "api/combo-types"]
+          },
+          {
+            "group": "Utilities",
+            "pages": ["api/codes", "api/simplify", "api/majestic-gematria"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Six gematria ciphers: English, Jewish, Simple, Mystery, Majestic, and Eights",
+    "Zero external dependencies — only the Go standard library",
+    "Numerological simplification (reduces numbers to single 3, 6, or 9 digit)",
+    "Combination methods for merging multiple cipher scores",
+    "30+ ComboType constants for systematic cross-cipher analysis",
+    "JSON and string serialization of Gematria results",
+    "Error-safe API with FromString convenience function"
+  ],
+  "publicApiSurface": [
+    "FromString(in string) Gematria",
+    "NewGematria(data string) (Gematria, error)",
+    "Simplify(in uint64) (uint64, error)",
+    "Majestic(in uint64, err error) bool",
+    "Combine(in ...uint64) (uint64, error)",
+    "MajesticGematria(in Gematria, choices ...ComboType) uint64",
+    "ComboTypes() []ComboType",
+    "Types() []string",
+    "SimpleCodes() map[string]uint64",
+    "JewishCodes() map[string]uint64",
+    "EnglishCodes() map[string]uint64",
+    "MysteryCodes() map[string]uint64",
+    "MajesticCodes() map[string]uint64",
+    "EightsCodes() map[string]uint64",
+    "Gematria.Simplify() Gematria",
+    "Gematria.Combine(fields ...ComboType) (uint64, error)",
+    "Gematria.ReadCombo(ct ...ComboType) uint64",
+    "Gematria.JSON() string",
+    "Gematria.String() string",
+    "Gematria.SimpleEnglish() uint64",
+    "Gematria.SimpleJewish() uint64",
+    "Gematria.SimpleJewishEnglish() uint64",
+    "Gematria.MajesticEights() uint64",
+    "Gematria.MajesticMystery() uint64",
+    "Gematria.MajesticMysteryEights() uint64"
+  ]
+}

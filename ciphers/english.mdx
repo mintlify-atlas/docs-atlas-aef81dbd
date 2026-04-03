@@ -1,0 +1,55 @@
+---
+title: "English Cipher"
+description: "Each letter equals its alphabetical position multiplied by 6. A=6 through Z=156."
+---
+
+The English cipher assigns each letter its alphabetical position multiplied by 6. A is the 1st letter, so A=6. B is the 2nd, so B=12. The pattern continues through Z=156.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 6     | J      | 60    | S      | 114   |
+| B      | 12    | K      | 66    | T      | 120   |
+| C      | 18    | L      | 72    | U      | 126   |
+| D      | 24    | M      | 78    | V      | 132   |
+| E      | 30    | N      | 84    | W      | 138   |
+| F      | 36    | O      | 90    | X      | 144   |
+| G      | 42    | P      | 96    | Y      | 150   |
+| H      | 48    | Q      | 102   | Z      | 156   |
+| I      | 54    | R      | 108   |        |       |
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.English) // 306
+}
+```
+
+The word "andrei" scores 306: A(6) + N(84) + D(24) + R(108) + E(30) + I(54) = 306.
+
+## Words that share the score 306
+
+English score 306 is shared by several well-known words and names. The following entries are sourced from [Gematrix.org](https://gematrix.org).
+
+| Word    |
+|---------|
+| Michael |
+| BRICS   |
+| Batman  |
+| GESARA  |
+| Rome    |
+| Elite   |
+
+<Tip>
+The English cipher is one of the two most widely used in Western gematria alongside Simple. When two words share an English score, they are said to be numerologically equivalent.
+</Tip>

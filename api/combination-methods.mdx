@@ -1,0 +1,255 @@
+---
+title: "Combination Methods"
+description: "Concatenate two or more cipher scores into a single uint64 by joining their digit strings."
+---
+
+Combination methods join the digit strings of two or more cipher scores and parse the result as a `uint64`. For example, `SimpleEnglish()` on `"andrei"` concatenates `51` and `306` to produce `51306`. No arithmetic is performed — the scores are string-concatenated, then parsed.
+
+If the concatenated string cannot be parsed as a `uint64` (for example, due to integer overflow), the method returns `0`.
+
+---
+
+## Named combination methods
+
+These methods are fixed shortcuts for the most common two- and three-cipher pairings.
+
+### Two-cipher methods
+
+| Method | Ciphers joined | "andrei" result |
+|---|---|---|
+| `SimpleEnglish()` | Simple + English | 51306 |
+| `SimpleJewish()` | Simple + Jewish | 51139 |
+| `SimpleEights()` | Simple + Eights | 51338 |
+| `SimpleMystery()` | Simple + Mystery | 512264 |
+| `MajesticEights()` | Majestic + Eights | 153338 |
+| `MajesticMystery()` | Majestic + Mystery | 1532264 |
+| `EnglishMystery()` | English + Mystery | 3062264 |
+| `EnglishEights()` | English + Eights | 306338 |
+| `MysteryJewish()` | Mystery + Jewish | 2264139 |
+| `MysteryEights()` | Mystery + Eights | 2264338 |
+| `JewishEights()` | Jewish + Eights | 139338 |
+
+### Three-cipher methods
+
+| Method | Ciphers joined | "andrei" result |
+|---|---|---|
+| `SimpleJewishEnglish()` | Simple + Jewish + English | 51139306 |
+| `MajesticMysteryEights()` | Majestic + Mystery + Eights | 1532264338 |
+
+---
+
+### SimpleEnglish
+
+```go
+func (s Gematria) SimpleEnglish() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Simple=51, English=306
+fmt.Println(g.SimpleEnglish()) // 51306
+```
+
+### SimpleJewish
+
+```go
+func (s Gematria) SimpleJewish() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Simple=51, Jewish=139
+fmt.Println(g.SimpleJewish()) // 51139
+```
+
+### SimpleJewishEnglish
+
+```go
+func (s Gematria) SimpleJewishEnglish() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Simple=51, Jewish=139, English=306
+fmt.Println(g.SimpleJewishEnglish()) // 51139306
+```
+
+### MajesticEights
+
+```go
+func (s Gematria) MajesticEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Majestic=153, Eights=338
+fmt.Println(g.MajesticEights()) // 153338
+```
+
+### MajesticMystery
+
+```go
+func (s Gematria) MajesticMystery() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Majestic=153, Mystery=2264
+fmt.Println(g.MajesticMystery()) // 1532264
+```
+
+### MajesticMysteryEights
+
+```go
+func (s Gematria) MajesticMysteryEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Majestic=153, Mystery=2264, Eights=338
+fmt.Println(g.MajesticMysteryEights()) // 1532264338
+```
+
+### SimpleEights
+
+```go
+func (s Gematria) SimpleEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Simple=51, Eights=338
+fmt.Println(g.SimpleEights()) // 51338
+```
+
+### SimpleMystery
+
+```go
+func (s Gematria) SimpleMystery() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Simple=51, Mystery=2264
+fmt.Println(g.SimpleMystery()) // 512264
+```
+
+### EnglishMystery
+
+```go
+func (s Gematria) EnglishMystery() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// English=306, Mystery=2264
+fmt.Println(g.EnglishMystery()) // 3062264
+```
+
+### EnglishEights
+
+```go
+func (s Gematria) EnglishEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// English=306, Eights=338
+fmt.Println(g.EnglishEights()) // 306338
+```
+
+### MysteryJewish
+
+```go
+func (s Gematria) MysteryJewish() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Mystery=2264, Jewish=139
+fmt.Println(g.MysteryJewish()) // 2264139
+```
+
+### MysteryEights
+
+```go
+func (s Gematria) MysteryEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Mystery=2264, Eights=338
+fmt.Println(g.MysteryEights()) // 2264338
+```
+
+### JewishEights
+
+```go
+func (s Gematria) JewishEights() uint64
+```
+
+```go
+g := gematria.FromString("andrei")
+// Jewish=139, Eights=338
+fmt.Println(g.JewishEights()) // 139338
+```
+
+---
+
+## Generic combination: Combine
+
+```go
+func (s Gematria) Combine(fields ...ComboType) (uint64, error)
+```
+
+`Combine` accepts any number of single-cipher [`ComboType`](/api/combo-types) constants and concatenates the corresponding scores in the order provided. It returns an error if the concatenated string cannot be parsed.
+
+Only the six single-cipher constants are valid inputs to `Combine`: `CT_S`, `CT_J`, `CT_E`, `CT_MY`, `CT_MJ`, and `CT_EI`. Multi-cipher combo constants are not handled by this method.
+
+```go
+g := gematria.FromString("andrei")
+
+// Concatenate Simple(51) then English(306) → "51306" → 51306
+result, err := g.Combine(gematria.CT_S, gematria.CT_E)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result) // 51306
+
+// Three ciphers: Simple(51) + Jewish(139) + English(306) → "51139306"
+result, err = g.Combine(gematria.CT_S, gematria.CT_J, gematria.CT_E)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result) // 51139306
+```
+
+<Note>
+`Combine` differs from the named methods only in that it exposes the error. Named methods like `SimpleEnglish()` call the same string-join logic but silently return `0` on parse failure.
+</Note>
+
+---
+
+## ReadCombo
+
+```go
+func (s Gematria) ReadCombo(ct ...ComboType) uint64
+```
+
+`ReadCombo` is a struct-method wrapper around [`MajesticGematria`](/api/majestic-gematria). It accepts any `ComboType` constants — including multi-cipher types — applies simplification to the scores before joining them, and returns the final simplified `uint64`.
+
+```go
+g := gematria.FromString("andrei")
+
+// Compute the simplified simple+jewish combo
+result := g.ReadCombo(gematria.CT_SJ)
+fmt.Println(result)
+
+// Pass multiple ComboType values to chain the computation
+result = g.ReadCombo(gematria.CT_S, gematria.CT_E, gematria.CT_J)
+fmt.Println(result)
+```
+
+<Tip>
+Use the named methods (`SimpleEnglish`, `MajesticEights`, etc.) for raw concatenation of full cipher scores. Use `ReadCombo` when you want the simplified numerological result.
+</Tip>

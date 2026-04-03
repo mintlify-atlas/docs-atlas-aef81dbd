@@ -1,0 +1,91 @@
+---
+title: "Combining Cipher Scores"
+description: "Merge multiple cipher scores into composite numbers using combination methods and ComboType constants."
+---
+
+Combination methods concatenate the digit strings of two or more cipher scores and parse the result as a single `uint64`. This produces composite numbers that encode relationships between different ciphers.
+
+**Example:** if `Simple = 51` and `English = 306`, then `SimpleEnglish()` returns `51306`.
+
+## Named combination methods
+
+These methods are available directly on any `Gematria` value:
+
+```go
+g := gematria.FromString("andrei")
+// g.Simple = 51, g.English = 306, g.Jewish = 139
+// g.Mystery = 2264, g.Majestic = 153, g.Eights = 338
+
+fmt.Println(g.SimpleEnglish())        // 51306
+fmt.Println(g.SimpleJewish())         // 51139
+fmt.Println(g.SimpleJewishEnglish())  // 51139306
+fmt.Println(g.MajesticEights())       // 153338
+fmt.Println(g.MajesticMystery())      // 1532264
+fmt.Println(g.MajesticMysteryEights())// 15322643338... (may overflow uint64 for large inputs)
+fmt.Println(g.EnglishMystery())       // 3062264
+fmt.Println(g.JewishEights())         // 139338
+```
+
+### All named methods
+
+| Method | Combines |
+|--------|---------|
+| `SimpleEnglish()` | Simple + English |
+| `SimpleJewish()` | Simple + Jewish |
+| `SimpleJewishEnglish()` | Simple + Jewish + English |
+| `SimpleEights()` | Simple + Eights |
+| `SimpleMystery()` | Simple + Mystery |
+| `MajesticEights()` | Majestic + Eights |
+| `MajesticMystery()` | Majestic + Mystery |
+| `MajesticMysteryEights()` | Majestic + Mystery + Eights |
+| `EnglishMystery()` | English + Mystery |
+| `EnglishEights()` | English + Eights |
+| `MysteryJewish()` | Mystery + Jewish |
+| `MysteryEights()` | Mystery + Eights |
+| `JewishEights()` | Jewish + Eights |
+
+## Generic Combine method
+
+Use `Combine` with `ComboType` constants when you need to select ciphers dynamically:
+
+```go
+g := gematria.FromString("andrei")
+
+// Combine Simple and English using constants
+result, err := g.Combine(gematria.CT_S, gematria.CT_E)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result) // 51306
+
+// Combine three ciphers
+result, err = g.Combine(gematria.CT_S, gematria.CT_J, gematria.CT_E)
+fmt.Println(result) // 51139306
+```
+
+`Combine` only recognises the six single-cipher constants: `CT_S`, `CT_J`, `CT_E`, `CT_MY`, `CT_MJ`, `CT_EI`.
+
+## ReadCombo and MajesticGematria
+
+`ReadCombo` passes its arguments to `MajesticGematria`, which substitutes each cipher name in the `ComboType` string with the simplified value of that cipher, sums the substituted numbers, and then simplifies the final result:
+
+```go
+g := gematria.FromString("andrei")
+
+// ReadCombo applies simplification during combination
+result := g.ReadCombo(gematria.CT_SJ) // simple jewish
+fmt.Println(result)
+```
+
+<Tip>
+  Use named methods (e.g. `SimpleEnglish()`) when you know the ciphers at compile time. Use `Combine()` when selecting ciphers dynamically. Use `ReadCombo()` when you want the result simplified through the 3-6-9 process.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card title="ComboType Constants" icon="list" href="/api/combo-types">
+    Full list of all 32 ComboType constants
+  </Card>
+  <Card title="Simplification Guide" icon="calculator" href="/guides/simplification">
+    How numerological simplification works
+  </Card>
+</CardGroup>

@@ -1,0 +1,55 @@
+---
+title: "Cipher Overview"
+description: "Six distinct letter-value mappings, each encoding text into a unique numeric score."
+---
+
+The `gematria` package provides six ciphers. Each cipher assigns a numeric value to every letter A–Z, and a word's score is the sum of its letters' values. The same word produces a different score under each cipher, surfacing distinct numerological relationships.
+
+## Scores for "andrei"
+
+| Cipher   | Score |
+|----------|-------|
+| English  | 306   |
+| Jewish   | 139   |
+| Simple   | 51    |
+| Majestic | 153   |
+| Mystery  | 2264  |
+| Eights   | 338   |
+
+## The six ciphers
+
+<CardGroup cols={2}>
+  <Card title="English" icon="e" href="/ciphers/english">
+    Multiples of 6: A=6, B=12, … Z=156. Each letter equals its alphabetical position multiplied by 6.
+  </Card>
+  <Card title="Jewish" icon="j" href="/ciphers/jewish">
+    Traditional Hebrew gematria with non-sequential jumps at J, V, W, X, Y, and Z.
+  </Card>
+  <Card title="Simple" icon="s" href="/ciphers/simple">
+    The most direct mapping: A=1 through Z=26. Alphabetical position with no multiplier.
+  </Card>
+  <Card title="Majestic" icon="m" href="/ciphers/majestic">
+    Multiples of 3: A=3, B=6, … Z=78. Grounded in Tesla's 3-6-9 numerology principle.
+  </Card>
+  <Card title="Mystery" icon="star" href="/ciphers/mystery">
+    A custom spiritual cipher with values drawn from significant numbers: 369, 333, 666, 1776, 1618, and more.
+  </Card>
+  <Card title="Eights" icon="8" href="/ciphers/eights">
+    Built on 3+5=8: A=3, B=5, C=8, then each subsequent letter increases by 8 through Z=192.
+  </Card>
+</CardGroup>
+
+## Comparing origins
+
+| Cipher   | Basis |
+|----------|-------|
+| English  | Alphabetical position × 6 |
+| Jewish   | Traditional Hebrew gematria, thousands of years old |
+| Simple   | Alphabetical position × 1 |
+| Majestic | Alphabetical position × 3 (Tesla's 3-6-9) |
+| Mystery  | Spiritually derived constants (369, 333, 1776, 1618…) |
+| Eights   | Fibonacci-inspired: 3, 5, 8, then +8 increments |
+
+<Note>
+All six scores are computed in a single call. Access them as fields on the returned `Gematria` struct: `g.English`, `g.Jewish`, `g.Simple`, `g.Majestic`, `g.Mystery`, `g.Eights`.
+</Note>

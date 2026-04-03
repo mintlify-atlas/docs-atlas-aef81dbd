@@ -1,0 +1,59 @@
+---
+title: "Jewish Cipher"
+description: "Traditional Hebrew gematria mapping with non-sequential values for certain letters."
+---
+
+The Jewish cipher is derived from thousands of years of Hebrew gematria tradition. Most letters map sequentially (A=1, B=2, …), but several letters — J, U, V, W, X, Y, and Z — carry large, non-sequential values that reflect their Hebrew and Aramaic roots.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 1     | J      | 600   | S      | 90    |
+| B      | 2     | K      | 10    | T      | 100   |
+| C      | 3     | L      | 20    | U      | 200   |
+| D      | 4     | M      | 30    | V      | 700   |
+| E      | 5     | N      | 40    | W      | 900   |
+| F      | 6     | O      | 50    | X      | 300   |
+| G      | 7     | P      | 60    | Y      | 400   |
+| H      | 8     | Q      | 70    | Z      | 500   |
+| I      | 9     | R      | 80    |        |       |
+
+<Note>
+Notice the jumps: J leaps from I=9 to J=600, and then K returns to 10 before climbing sequentially again. V, W, X, Y, and Z each carry values in the hundreds. These reflect the original Hebrew letter groupings where final-form letters hold elevated values.
+</Note>
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.Jewish) // 139
+}
+```
+
+The word "andrei" scores 139: A(1) + N(40) + D(4) + R(80) + E(5) + I(9) = 139.
+
+## Words that share the score 139
+
+Jewish score 139 is shared by several notable words. The following entries are sourced from [Gematrix.org](https://gematrix.org).
+
+| Word       |
+|------------|
+| Google     |
+| Sin        |
+| Golden Age |
+| Math       |
+| Nikolai    |
+| Agora      |
+
+<Tip>
+The non-sequential values for J, V, W, X, Y, and Z mean that words containing these letters score much higher in the Jewish cipher than in Simple or Majestic. This can surface unexpected equivalences between short and long words.
+</Tip>

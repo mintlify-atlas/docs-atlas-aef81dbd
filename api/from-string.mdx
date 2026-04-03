@@ -1,0 +1,101 @@
+---
+title: "FromString"
+description: "Convenience function that calculates gematria scores for a string without returning an error."
+---
+
+## Overview
+
+`FromString` is a convenience wrapper around [`NewGematria`](/api/new-gematria). It calculates all six cipher scores for the input string and returns a populated [`Gematria`](/api/gematria-struct) struct. Any error produced internally is silently discarded.
+
+```go
+func FromString(in string) Gematria
+```
+
+## Parameters
+
+<ParamField path="in" type="string" required>
+  The input string to calculate gematria scores for. Leading and trailing whitespace is trimmed automatically. Characters that do not match `[a-zA-Z0-9.\s]` are stripped before scoring.
+</ParamField>
+
+## Return value
+
+Returns a [`Gematria`](/api/gematria-struct) struct with all six cipher fields populated: `Jewish`, `English`, `Simple`, `Mystery`, `Majestic`, and `Eights`. If the input produces an internal error, the zero value of `Gematria` is returned with no indication of failure.
+
+<Warning>
+  Errors are silently suppressed. If you need to inspect or handle errors — for example, to detect unscorable input — use [`NewGematria`](/api/new-gematria) instead.
+</Warning>
+
+## Usage example
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/andreimerlescu/gematria"
+)
+
+func main() {
+	g := gematria.FromString("i love yahuah")
+
+	// Access individual cipher fields
+	fmt.Println("English:", g.English)   // 762
+	fmt.Println("Jewish:", g.Jewish)     // 1402
+	fmt.Println("Simple:", g.Simple)     // 127
+	fmt.Println("Mystery:", g.Mystery)   // 3676
+	fmt.Println("Majestic:", g.Majestic) // 381
+	fmt.Println("Eights:", g.Eights)     // 889
+
+	// Print all scores at once
+	fmt.Print(g)
+
+	// Print as JSON
+	fmt.Println(g.JSON())
+}
+```
+
+### String output
+
+```
+Q: i love yahuah
+	Jewish = 1402 
+	English = 762 
+	Simple = 127 
+	Majestic = 381 
+	Mystery = 3676 
+	Eights  = 889 
+```
+
+### JSON output
+
+```json
+{
+   "jewish": 1402,
+   "english": 762,
+   "simple": 127,
+   "mystery": 3676,
+   "majestic": 381,
+   "eights": 889
+}
+```
+
+## FromString vs NewGematria
+
+| | `FromString` | `NewGematria` |
+|---|---|---|
+| Returns error | No | Yes |
+| Safe for quick scripts | Yes | Yes |
+| Suitable for production with error handling | No | Yes |
+
+Use `FromString` when you are confident the input is valid and you do not need to branch on errors. Use [`NewGematria`](/api/new-gematria) whenever you want explicit control over error conditions.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="NewGematria" icon="function" href="/api/new-gematria">
+    Core function with explicit error handling.
+  </Card>
+  <Card title="Gematria struct" icon="brackets-curly" href="/api/gematria-struct">
+    Fields and methods on the returned struct.
+  </Card>
+</CardGroup>

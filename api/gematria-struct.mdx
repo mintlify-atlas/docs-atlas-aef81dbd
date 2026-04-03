@@ -1,0 +1,169 @@
+---
+title: "Gematria Struct"
+description: "The Gematria type holds the six cipher scores for a scored string and exposes methods for formatting, simplification, and combination."
+---
+
+## Overview
+
+`Gematria` is the central data type of this package. Every scoring function returns a value of this type. It carries one unexported field (`original`) and six exported `uint64` fields, one per cipher.
+
+```go
+type Gematria struct {
+    original string  // unexported: the original input string after sanitization
+    Jewish   uint64  `json:"jewish"   yaml:"Jewish"`
+    English  uint64  `json:"english"  yaml:"English"`
+    Simple   uint64  `json:"simple"   yaml:"Simple"`
+    Mystery  uint64  `json:"mystery"  yaml:"Mystery"`
+    Majestic uint64  `json:"majestic" yaml:"Majestic"`
+    Eights   uint64  `json:"eights"   yaml:"Eights"`
+}
+```
+
+## Fields
+
+<ResponseField name="Jewish" type="uint64" required>
+  Score computed using the Jewish gematria cipher, where A=1 through Z=500, with non-sequential jumps at J (600), V (700), W (900), and X (300).
+</ResponseField>
+
+<ResponseField name="English" type="uint64" required>
+  Score computed using the English gematria cipher, where A=6 and each subsequent letter increases by 6 (A=6, B=12, … Z=156).
+</ResponseField>
+
+<ResponseField name="Simple" type="uint64" required>
+  Score computed using the Simple (ordinal) cipher, where A=1, B=2, … Z=26.
+</ResponseField>
+
+<ResponseField name="Mystery" type="uint64" required>
+  Score computed using the Mystery cipher, a non-sequential map of numerologically significant values (e.g. A=369, I=333, Q=1776, S=1618).
+</ResponseField>
+
+<ResponseField name="Majestic" type="uint64" required>
+  Score computed using the Majestic cipher, where A=3, B=6, C=9, with each letter increasing by 3 (based on the 3+6=9 numerological pattern).
+</ResponseField>
+
+<ResponseField name="Eights" type="uint64" required>
+  Score computed using the Eights cipher, based on the 3+5=8 numerological pattern (A=3, B=5, C=8, D=16, … Z=192).
+</ResponseField>
+
+<Note>
+  The `original` field is unexported and not included in JSON or YAML output. It stores the sanitized input string and is used by the `String()` method to display the query label.
+</Note>
+
+## Serialization tags
+
+| Field | JSON key | YAML key |
+|---|---|---|
+| `Jewish` | `jewish` | `Jewish` |
+| `English` | `english` | `English` |
+| `Simple` | `simple` | `Simple` |
+| `Mystery` | `mystery` | `Mystery` |
+| `Majestic` | `majestic` | `Majestic` |
+| `Eights` | `eights` | `Eights` |
+
+## Output methods
+
+### String()
+
+`String()` implements `fmt.Stringer`. Passing a `Gematria` value to `fmt.Print` or `fmt.Println` calls this method automatically.
+
+```go
+g := gematria.FromString("andrei")
+fmt.Print(g)
+```
+
+```
+Q: andrei
+	Jewish = 139 
+	English = 306 
+	Simple = 51 
+	Majestic = 153 
+	Mystery = 2264 
+	Eights  = 338 
+```
+
+### JSON()
+
+`JSON()` returns a formatted JSON string using `json.MarshalIndent`.
+
+```go
+g := gematria.FromString("andrei")
+fmt.Println(g.JSON())
+```
+
+```json
+{
+   "jewish": 139,
+   "english": 306,
+   "simple": 51,
+   "mystery": 2264,
+   "majestic": 153,
+   "eights": 338
+}
+```
+
+## Methods
+
+<CardGroup cols={2}>
+  <Card title="String()" icon="terminal">
+    Formats all six cipher values as a human-readable string. Implements `fmt.Stringer`.
+  </Card>
+  <Card title="JSON()" icon="braces">
+    Returns a JSON string representation of all six exported fields.
+  </Card>
+  <Card title="Simplify()" icon="arrow-down-1-9">
+    Returns a new `Gematria` with each field reduced to its simplified (digit-sum) value.
+  </Card>
+  <Card title="SimplifiedEnglish() uint64" icon="sigma">
+    Returns the simplified value of the `English` field only.
+  </Card>
+  <Card title="SimplifiedJewish() uint64" icon="sigma">
+    Returns the simplified value of the `Jewish` field only.
+  </Card>
+  <Card title="SimplifiedSimple() uint64" icon="sigma">
+    Returns the simplified value of the `Simple` field only.
+  </Card>
+  <Card title="SimplifiedMystery() uint64" icon="sigma">
+    Returns the simplified value of the `Mystery` field only.
+  </Card>
+  <Card title="SimplifiedMajestic() uint64" icon="sigma">
+    Returns the simplified value of the `Majestic` field only.
+  </Card>
+  <Card title="SimplifiedEights() uint64" icon="sigma">
+    Returns the simplified value of the `Eights` field only.
+  </Card>
+  <Card title="SimpleEnglish() uint64" icon="merge">
+    Concatenates `Simple` and `English` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="SimpleJewish() uint64" icon="merge">
+    Concatenates `Simple` and `Jewish` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="SimpleJewishEnglish() uint64" icon="merge">
+    Concatenates `Simple`, `Jewish`, and `English` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="MajesticEights() uint64" icon="merge">
+    Concatenates `Majestic` and `Eights` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="MajesticMystery() uint64" icon="merge">
+    Concatenates `Majestic` and `Mystery` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="MajesticMysteryEights() uint64" icon="merge">
+    Concatenates `Majestic`, `Mystery`, and `Eights` digits and parses the result as a `uint64`.
+  </Card>
+  <Card title="Combine(fields ...ComboType) (uint64, error)" icon="layer-group">
+    Combines specific named fields and returns the aggregated `uint64` value.
+  </Card>
+  <Card title="ReadCombo(ct ...ComboType) uint64" icon="layer-group">
+    Runs `MajesticGematria` on the specified combo fields and returns the simplified result.
+  </Card>
+</CardGroup>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="FromString" icon="function" href="/api/from-string">
+    Create a Gematria value without handling errors.
+  </Card>
+  <Card title="NewGematria" icon="function" href="/api/new-gematria">
+    Create a Gematria value with explicit error handling.
+  </Card>
+</CardGroup>

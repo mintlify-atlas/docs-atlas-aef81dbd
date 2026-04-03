@@ -1,80 +1,114 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Calculate gematria scores from a Go string in under a minute using all six ciphers."
 ---
 
-## Get started in three steps
+<Steps>
+  <Step title="Install the package">
+    Add the package to your Go module:
 
-Get your documentation site running locally and make your first customization.
+    ```bash
+    go get -u github.com/andreimerlescu/gematria
+    ```
+  </Step>
 
-### Step 1: Set up your local environment
+  <Step title="Create a Go program">
+    Create a file named `main.go` with the following contents. `FromString` accepts any string and returns a `Gematria` struct populated with scores from all six ciphers:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```go
+    package main
 
-### Step 2: Deploy your changes
+    import (
+        "fmt"
+        "github.com/andreimerlescu/gematria"
+    )
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    func main() {
+        name := "yah i love yahuah and yah i am saint andrei"
+        g := gematria.FromString(name)
+        fmt.Printf("name = %v ; gematria = %v", name, g)
+    }
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Run the program:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    go run main.go
+    ```
+  </Step>
 
-### Step 3: Go live
+  <Step title="Access individual cipher values">
+    The returned `Gematria` struct exposes each cipher as a `uint64` field. Using `"andrei"` as input:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    ```go
+    g := gematria.FromString("andrei")
 
-## Next steps
+    fmt.Println(g.English)   // 306
+    fmt.Println(g.Jewish)    // 139
+    fmt.Println(g.Simple)    // 51
+    fmt.Println(g.Mystery)   // 2264
+    fmt.Println(g.Majestic)  // 153
+    fmt.Println(g.Eights)    // 338
+    ```
 
-Now that you have your docs running, explore these key features:
+    | Field | Value for "andrei" |
+    |-------|:------------------:|
+    | `g.English` | 306 |
+    | `g.Jewish` | 139 |
+    | `g.Simple` | 51 |
+    | `g.Mystery` | 2264 |
+    | `g.Majestic` | 153 |
+    | `g.Eights` | 338 |
+  </Step>
+
+  <Step title="Get JSON output">
+    Call `g.JSON()` to serialize all cipher scores to a formatted JSON string:
+
+    ```go
+    g := gematria.FromString("andrei")
+    fmt.Println(g.JSON())
+    ```
+
+    Output:
+
+    ```json
+    {
+       "jewish": 139,
+       "english": 306,
+       "simple": 51,
+       "mystery": 2264,
+       "majestic": 153,
+       "eights": 338
+    }
+    ```
+  </Step>
+
+  <Step title="Simplify scores">
+    Call `g.Simplify()` to reduce all cipher values to their digital root — a single digit derived by repeatedly summing the digits until one remains. This returns a new `Gematria` value with all fields replaced by their simplified equivalents:
+
+    ```go
+    g := gematria.FromString("andrei")
+    s := g.Simplify()
+
+    fmt.Println(s.English)   // 9  (3+0+6 = 9)
+    fmt.Println(s.Jewish)    // 4  (1+3+9 = 13 → 1+3 = 4)
+    fmt.Println(s.Simple)    // 6  (5+1 = 6)
+    fmt.Println(s.Mystery)   // 5  (2+2+6+4 = 14 → 1+4 = 5)
+    fmt.Println(s.Majestic)  // 9  (1+5+3 = 9)
+    fmt.Println(s.Eights)    // 5  (3+3+8 = 14 → 1+4 = 5)
+    ```
+
+    <Note>
+      `Simplify()` does not modify the original `Gematria` value. It returns a new struct with the reduced scores.
+    </Note>
+  </Step>
+</Steps>
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Cipher reference" icon="key" href="/ciphers/overview">
+    Full scoring tables for all six ciphers
+  </Card>
+  <Card title="API reference" icon="code" href="/api/from-string">
+    Complete documentation for `FromString`, `NewGematria`, `JSON`, `Simplify`, and combination methods
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

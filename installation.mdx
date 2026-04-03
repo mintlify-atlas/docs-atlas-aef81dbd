@@ -1,0 +1,74 @@
+---
+title: "Installation"
+description: "Add the gematria package to your Go project. No external dependencies required."
+---
+
+## Prerequisites
+
+- Go 1.21 or later
+
+You can verify your Go version with:
+
+```bash
+go version
+```
+
+## Install the package
+
+Run the following command inside your Go module to download and add `gematria` to your `go.mod`:
+
+```bash
+go get -u github.com/andreimerlescu/gematria
+```
+
+## Import path
+
+In your Go source files, import the package using its full module path:
+
+```go
+import "github.com/andreimerlescu/gematria"
+```
+
+## Zero dependencies
+
+The `gematria` package has no external dependencies. It uses only the Go standard library (`encoding/json`, `fmt`, `regexp`, `strconv`, `strings`). No additional `go get` commands are needed beyond the one above.
+
+## Verify the installation
+
+Create a file named `main.go` and run it to confirm the package was installed correctly:
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.English)  // 306
+    fmt.Println(g.Jewish)   // 139
+    fmt.Println(g.Simple)   // 51
+}
+```
+
+```bash
+go run main.go
+```
+
+Expected output:
+
+```bash
+306
+139
+51
+```
+
+<Tip>
+  Because the cipher tables are fixed constants, this package never needs to be updated. Once installed, it will continue to produce the same results regardless of future Go releases.
+</Tip>
+
+<Card title="Next: Quickstart" icon="rocket" href="/quickstart">
+  Learn how to use all six ciphers and access JSON output
+</Card>

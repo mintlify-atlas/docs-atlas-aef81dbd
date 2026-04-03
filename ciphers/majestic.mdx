@@ -1,0 +1,55 @@
+---
+title: "Majestic Cipher"
+description: "Each letter equals its alphabetical position multiplied by 3. A=3 through Z=78, grounded in the 3-6-9 principle."
+---
+
+The Majestic cipher assigns each letter its alphabetical position multiplied by 3. A is the 1st letter, so A=3. B is the 2nd, so B=6. The sequence ends at Z=78 (26 × 3).
+
+The cipher is grounded in Nikola Tesla's 3-6-9 numerological principle: the idea that 3, 6, and 9 are the fundamental constants underlying natural patterns.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 3     | J      | 30    | S      | 57    |
+| B      | 6     | K      | 33    | T      | 60    |
+| C      | 9     | L      | 36    | U      | 63    |
+| D      | 12    | M      | 39    | V      | 66    |
+| E      | 15    | N      | 42    | W      | 69    |
+| F      | 18    | O      | 45    | X      | 72    |
+| G      | 21    | P      | 47    | Y      | 75    |
+| H      | 24    | Q      | 51    | Z      | 78    |
+| I      | 27    | R      | 54    |        |       |
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.Majestic) // 153
+}
+```
+
+The word "andrei" scores 153: A(3) + N(42) + D(12) + R(54) + E(15) + I(27) = 153.
+
+## JKR === JFK
+
+One of the most striking properties of the Majestic cipher is the equivalence between JKR and JFK:
+
+| Initials | Calculation          | Sum | Simplified |
+|----------|----------------------|-----|------------|
+| JKR      | J(30) + K(33) + R(54) | 117 | 1+1+7 = 9  |
+| JFK      | J(30) + F(18) + K(33) | 81  | 8+1 = 9    |
+
+Both simplify to 9. In the Majestic understanding, JKR === JFK — they are numerologically identical.
+
+<Tip>
+The Majestic cipher produces scores that are exactly half the English cipher scores for the same word. This is because Majestic uses position × 3 and English uses position × 6.
+</Tip>

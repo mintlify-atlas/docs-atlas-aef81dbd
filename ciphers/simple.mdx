@@ -1,0 +1,42 @@
+---
+title: "Simple Cipher"
+description: "The most direct mapping: A=1 through Z=26, one value per alphabetical position."
+---
+
+The Simple cipher assigns each letter its alphabetical position with no multiplier. A is 1, B is 2, and so on through Z=26. It is the most straightforward of the six ciphers and serves as a useful baseline for comparison.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 1     | J      | 10    | S      | 19    |
+| B      | 2     | K      | 11    | T      | 20    |
+| C      | 3     | L      | 12    | U      | 21    |
+| D      | 4     | M      | 13    | V      | 22    |
+| E      | 5     | N      | 14    | W      | 23    |
+| F      | 6     | O      | 15    | X      | 24    |
+| G      | 7     | P      | 16    | Y      | 25    |
+| H      | 8     | Q      | 17    | Z      | 26    |
+| I      | 9     | R      | 18    |        |       |
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.Simple) // 51
+}
+```
+
+The word "andrei" scores 51: A(1) + N(14) + D(4) + R(18) + E(5) + I(9) = 51.
+
+<Note>
+Simple scores are exactly one-sixth of English scores, because the English cipher is Simple × 6. For example, "andrei" Simple=51 and English=306, and 51 × 6 = 306.
+</Note>

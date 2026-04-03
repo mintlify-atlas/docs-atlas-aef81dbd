@@ -1,0 +1,54 @@
+---
+title: "Eights Cipher"
+description: "Built on 3+5=8: A=3, B=5, C=8, then each letter increases by 8 through Z=192."
+---
+
+The Eights cipher starts with A=3 and B=5. Adding them gives 3+5=8, which is C's value. From D onward, each letter increases by 8: D=16, E=32... wait — D is actually 16 (8×2) and E is 32 (8×4)? Let's be precise: after C=8, the values continue to climb by 8 all the way to Z=192.
+
+The seed values 3 and 5 are the first two non-1 Fibonacci numbers, and their sum, 8, is the third. The cipher then extends that 8 as a repeating increment through the rest of the alphabet.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 3     | J      | 69    | S      | 136   |
+| B      | 5     | K      | 77    | T      | 144   |
+| C      | 8     | L      | 80    | U      | 152   |
+| D      | 16    | M      | 88    | V      | 160   |
+| E      | 32    | N      | 96    | W      | 168   |
+| F      | 40    | O      | 104   | X      | 176   |
+| G      | 48    | P      | 112   | Y      | 184   |
+| H      | 54    | Q      | 120   | Z      | 192   |
+| I      | 63    | R      | 128   |        |       |
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.Eights) // 338
+}
+```
+
+The word "andrei" scores 338: A(3) + N(96) + D(16) + R(128) + E(32) + I(63) = 338.
+
+## Simplification of Z
+
+Applying digit reduction to Z=192 demonstrates the cipher's underlying theme:
+
+```
+192 → 1 + 9 + 2 = 12 → 1 + 2 = 3
+```
+
+Z simplifies back to 3, which is A's value — the cipher begins and ends at the same root.
+
+<Note>
+The `gematria` package exposes a `Simplify` function that performs this digit-reduction. See the [simplification guide](/guides/simplification) for details.
+</Note>

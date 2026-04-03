@@ -1,0 +1,76 @@
+---
+title: "Error Handling"
+description: "Understand how the gematria library handles errors and invalid input."
+---
+
+The library offers two entry points with different error-handling styles. Choose based on how much control you need over invalid input.
+
+## FromString — error-suppressing
+
+`FromString` is the simpler option. It calls `NewGematria` internally and silently discards any error, returning a zero-value `Gematria` if something goes wrong.
+
+```go
+g := gematria.FromString("hello world")
+fmt.Println(g.English) // 666
+fmt.Println(g.Simple)  // 111
+```
+
+Use `FromString` when:
+- Input is known to be safe (e.g. user-provided text already validated elsewhere)
+- You prefer clean, concise call sites
+- A zero result on failure is acceptable
+
+## NewGematria — explicit error handling
+
+`NewGematria` returns `(Gematria, error)` so you can inspect and respond to failures:
+
+```go
+g, err := gematria.NewGematria("hello world")
+if err != nil {
+    log.Printf("gematria error: %v", err)
+    return
+}
+fmt.Println(g.English) // 666
+```
+
+Use `NewGematria` when:
+- You need to distinguish between a valid zero score and a calculation failure
+- Input comes from untrusted or unpredictable sources
+- You want to log or surface errors to the caller
+
+## Input sanitization
+
+Before scoring, `NewGematria` applies two transformations to the input:
+
+1. **Trim whitespace** — leading and trailing whitespace is removed via `strings.TrimSpace`
+2. **Strip unsupported characters** — any character not matching `[a-zA-Z\d.\s]` is removed
+
+This means special characters, punctuation (except `.`), and non-ASCII characters are silently dropped. Letters and digits pass through unchanged.
+
+```go
+// Special characters are stripped automatically
+g := gematria.FromString("Hello, World! 🌍")
+// Equivalent to scoring "Hello World "
+fmt.Println(g.Simple) // 124
+```
+
+## Zero on failure
+
+The library follows a numerological principle: errors are resolved by returning `0` rather than propagating disruption. This applies to:
+
+- Characters that cannot be scored (return 0 for that character's contribution)
+- Overflow when parsing combined digit strings
+- Simplification failures
+
+<Note>
+  An error from `NewGematria` is uncommon in practice. The main source of errors is the internal `characterScores` function, which errors if a character string passed to it is not exactly 1 byte long. Normal usage through `FromString` or `NewGematria` will not trigger this.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="FromString API" icon="function" href="/api/from-string">
+    Reference for the error-suppressing entry point
+  </Card>
+  <Card title="NewGematria API" icon="function" href="/api/new-gematria">
+    Reference for the explicit error-handling entry point
+  </Card>
+</CardGroup>

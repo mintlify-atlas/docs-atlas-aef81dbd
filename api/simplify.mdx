@@ -1,0 +1,148 @@
+---
+title: "Simplify and Majestic"
+description: "Package-level functions for digit-sum reduction, 3-6-9 detection, and numeric concatenation."
+---
+
+The package exposes four standalone functions for working with raw `uint64` values outside of a `Gematria` struct: `Simplify`, `Majestic`, `SimplifyWithError`, and the package-level `Combine`.
+
+---
+
+## Simplify
+
+```go
+func Simplify(in uint64) (out uint64, err error)
+```
+
+Repeatedly sums the digits of `in` until every digit in the result is a 3, 6, or 9. The loop runs at most nine times. If the value has not reached an all-3-6-9 state after nine iterations, the current value is returned.
+
+### How it works
+
+Each iteration sums all digits of the current value and checks whether the result is "majestic" (all digits are 3, 6, or 9). If so, the loop stops.
+
+```
+1776
+→ 1+7+7+6 = 21
+→ 2+1      = 3   ← all digits are 3/6/9, stop
+```
+
+### Example
+
+```go
+result, err := gematria.Simplify(1776)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result) // 3
+```
+
+Step-by-step breakdown for 1776:
+
+| Iteration | Input | Digit sum |
+|---|---|---|
+| 1 | 1776 | 1+7+7+6 = 21 |
+| 2 | 21 | 2+1 = 3 |
+| — | 3 | all digits are 3/6/9 → stop |
+
+```go
+// Additional examples
+r, _ := gematria.Simplify(306)  // 3+0+6 = 9 → stop
+fmt.Println(r) // 9
+
+r, _ = gematria.Simplify(51)    // 5+1 = 6 → stop
+fmt.Println(r) // 6
+
+r, _ = gematria.Simplify(139)   // 1+3+9 = 13 → 1+3 = 4 (not 3/6/9, but no further reduction leads to 3/6/9)
+fmt.Println(r) // 4
+```
+
+<Note>
+Not every number reduces to a value with only 3, 6, or 9 digits. When nine iterations complete without reaching that state, `Simplify` returns whatever value it has reached. This is not an error condition.
+</Note>
+
+---
+
+## Majestic
+
+```go
+func Majestic(in uint64, err error) bool
+```
+
+Returns `true` if every digit of `in` is a 3, 6, or 9, and `err` is `nil`. Returns `false` if `err` is non-nil or if any digit falls outside that set.
+
+The 3-6-9 pattern is central to Tesla's numerology: these three numbers are considered the key to the universe because the powers of 2 (1, 2, 4, 8, 16, 32 …) never produce a 3, 6, or 9 in their digit sums, while 3, 6, and 9 form a self-contained cycle.
+
+```go
+fmt.Println(gematria.Majestic(369, nil))  // true  — all digits are 3, 6, 9
+fmt.Println(gematria.Majestic(9, nil))    // true  — single digit 9
+fmt.Println(gematria.Majestic(36, nil))   // true  — digits 3 and 6
+fmt.Println(gematria.Majestic(306, nil))  // false — digit 0 is not 3, 6, or 9
+fmt.Println(gematria.Majestic(9, errors.New("bad"))) // false — error present
+```
+
+`Majestic` accepts an `error` as its second argument so you can pass a `(uint64, error)` return pair directly without a separate error check:
+
+```go
+result, err := gematria.Simplify(1776)
+if gematria.Majestic(result, err) {
+    fmt.Println("majestic number:", result)
+}
+```
+
+---
+
+## SimplifyWithError
+
+```go
+func SimplifyWithError(in uint64, err error) (out uint64, e error)
+```
+
+A convenience wrapper for `(uint64, error)` return pairs. If `err` is non-nil, it returns `0` and the original error. Otherwise it calls `Simplify(in)` and returns the result.
+
+```go
+// Combine two scores, then simplify the result
+raw, err := gematria.Combine(51, 306) // → 51306
+simplified, err := gematria.SimplifyWithError(raw, err)
+fmt.Println(simplified) // result of Simplify(51306)
+```
+
+This is equivalent to:
+
+```go
+raw, err := gematria.Combine(51, 306)
+if err != nil {
+    log.Fatal(err)
+}
+simplified, err := gematria.Simplify(raw)
+```
+
+---
+
+## Package-level Combine
+
+```go
+func Combine(in ...uint64) (uint64, error)
+```
+
+Concatenates any number of `uint64` values by converting each to its decimal string representation and joining them, then parsing the result as a single `uint64`.
+
+```go
+result, err := gematria.Combine(51, 306)
+// "51" + "306" → "51306" → 51306
+fmt.Println(result) // 51306
+
+result, err = gematria.Combine(153, 2264, 338)
+// "153" + "2264" + "338" → "1532264338"
+fmt.Println(result) // 1532264338
+```
+
+Returns an error if the concatenated string overflows `uint64`.
+
+<Tip>
+`Combine` operates on raw `uint64` values and performs no simplification. To simplify the result, pipe it through `SimplifyWithError`:
+
+```go
+raw, err := gematria.Combine(51, 306)
+simplified, err := gematria.SimplifyWithError(raw, err)
+fmt.Println(simplified)
+```
+</Tip>

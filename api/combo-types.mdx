@@ -1,0 +1,129 @@
+---
+title: "ComboType Constants"
+description: "String constants that name every supported single- and multi-cipher combination, used by Combine, ReadCombo, and MajesticGematria."
+---
+
+`ComboType` is a named string type that identifies which cipher or ciphers to use in a combination. Constants are passed to [`Gematria.Combine`](/api/combination-methods#generic-combination-combine), [`Gematria.ReadCombo`](/api/combination-methods#readcombo), and [`MajesticGematria`](/api/majestic-gematria).
+
+```go
+type ComboType string
+```
+
+---
+
+## Single-cipher constants
+
+These constants identify one cipher at a time. They are the only values accepted by `Gematria.Combine`.
+
+| Constant | Value | Cipher |
+|---|---|---|
+| `CT_S` | `"simple"` | Simple |
+| `CT_J` | `"jewish"` | Jewish |
+| `CT_E` | `"english"` | English |
+| `CT_MY` | `"mystery"` | Mystery |
+| `CT_MJ` | `"majestic"` | Majestic |
+| `CT_EI` | `"eights"` | Eights |
+
+---
+
+## Two-cipher constants
+
+| Constant | Value | Ciphers |
+|---|---|---|
+| `CT_SJ` | `"simple jewish"` | Simple + Jewish |
+| `CT_SE` | `"simple english"` | Simple + English |
+| `CT_SMY` | `"simple mystery"` | Simple + Mystery |
+| `CT_SMJ` | `"simple majestic"` | Simple + Majestic |
+| `CT_SEI` | `"simple eights"` | Simple + Eights |
+| `CT_JE` | `"jewish english"` | Jewish + English |
+| `CT_JMY` | `"jewish mystery"` | Jewish + Mystery |
+| `CT_JMJ` | `"jewish majestic"` | Jewish + Majestic |
+| `CT_JEI` | `"jewish eights"` | Jewish + Eights |
+| `CT_MYMJ` | `"mystery majestic"` | Mystery + Majestic |
+| `CT_MYEI` | `"mystery eights"` | Mystery + Eights |
+| `CT_EIMJ` | `"eights majestic"` | Eights + Majestic |
+
+---
+
+## Three-cipher constants
+
+| Constant | Value | Ciphers |
+|---|---|---|
+| `CT_SJE` | `"simple jewish english"` | Simple + Jewish + English |
+| `CT_SJMY` | `"simple jewish mystery"` | Simple + Jewish + Mystery |
+| `CT_SJMJ` | `"simple jewish majestic"` | Simple + Jewish + Majestic |
+| `CT_SJEI` | `"simple jewish majestic"` | Same value as `CT_SJMJ` (source quirk — see warning below) |
+| `CT_SEMY` | `"simple english mystery"` | Simple + English + Mystery |
+| `CT_SEMJ` | `"simple english majestic"` | Simple + English + Majestic |
+| `CT_SEEI` | `"simple english eights"` | Simple + English + Eights |
+| `CT_JEMY` | `"jewish english mystery"` | Jewish + English + Mystery |
+| `CT_JEMJ` | `"jewish english majestic"` | Jewish + English + Majestic |
+| `CT_JEEI` | `"jewish english eights"` | Jewish + English + Eights |
+| `CT_EMYMJ` | `"english mystery majestic"` | English + Mystery + Majestic |
+| `CT_EMYEI` | `"english mystery eights"` | English + Mystery + Eights |
+| `CT_EMJEI` | `"english majestic eights"` | English + Majestic + Eights |
+| `CT_MJMYEI` | `"majestic mystery eights"` | Majestic + Mystery + Eights |
+
+<Warning>
+`CT_SJEI` has the string value `"simple jewish majestic"`, the same as `CT_SJMJ`. This is a known quirk in the source. When using `ReadCombo` or `MajesticGematria`, both constants produce identical results.
+</Warning>
+
+---
+
+## ComboTypes
+
+```go
+func ComboTypes() []ComboType
+```
+
+Returns a slice containing all 32 `ComboType` constants in the order they are defined. Use this to enumerate or iterate over every supported combination.
+
+```go
+for _, ct := range gematria.ComboTypes() {
+    g := gematria.FromString("andrei")
+    result := g.ReadCombo(ct)
+    fmt.Printf("%s → %d\n", ct, result)
+}
+```
+
+---
+
+## Types
+
+```go
+func Types() []string
+```
+
+Returns the six base cipher names as plain strings:
+
+```go
+gematria.Types()
+// ["simple", "jewish", "english", "majestic", "mystery", "eights"]
+```
+
+Use `Types` when you need cipher names for display, logging, or generic processing, rather than the typed `ComboType` constants.
+
+---
+
+## Using constants with Combine
+
+`Gematria.Combine` accepts only single-cipher constants (`CT_S`, `CT_J`, `CT_E`, `CT_MY`, `CT_MJ`, `CT_EI`):
+
+```go
+g := gematria.FromString("andrei")
+
+// Simple=51, English=306 → "51306" → 51306
+result, err := g.Combine(gematria.CT_S, gematria.CT_E)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result) // 51306
+```
+
+For multi-cipher constants, use `ReadCombo` or `MajesticGematria`:
+
+```go
+// CT_SJ = "simple jewish" — simplified combo
+result := g.ReadCombo(gematria.CT_SJ)
+fmt.Println(result)
+```

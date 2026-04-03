@@ -1,0 +1,61 @@
+---
+title: "Introduction"
+description: "A zero-dependency Go library for calculating gematria scores of strings across six distinct ciphers: English, Jewish, Simple, Mystery, Majestic, and Eights."
+---
+
+## What is Gematria?
+
+Gematria is the practice of assigning numerical values to letters and using those values to find relationships between words and phrases. Religious scholars have used gematria for centuries as a mechanism for seeing connections between words — relationships governed by the numerical values they share.
+
+When two different words produce the same gematria score, they are considered numerologically equivalent. For example, the word "Andrei" scores 306 in English gematria — the same score as "Michael", "Batman", "BRICS", "GESARA", "Rome", and "Elite".
+
+## What this library provides
+
+The `github.com/andreimerlescu/gematria` package transforms any Go string into numerical scores across six ciphers:
+
+| Cipher | Example: "Andrei" | Description |
+|--------|:-----------------:|-------------|
+| `English` | 306 | Multiples of 6: A=6 through Z=156 |
+| `Jewish` | 139 | Traditional Hebrew-based mapping |
+| `Simple` | 51 | Sequential A=1 through Z=26 |
+| `Mystery` | 2264 | Custom spiritual cipher |
+| `Majestic` | 153 | Multiples of 3: A=3 through Z=78 |
+| `Eights` | 338 | Based on 3+5=8 numerology |
+
+Each cipher applies a distinct letter-to-number mapping. The library sums the per-character scores to produce a final value for the entire input string.
+
+### The three custom ciphers
+
+**Eights** — A begins at 3, B is 5 (3+5=8), and values increase by 8 through Z=192. The name reflects the central role of the number 8 in the pattern.
+
+**Mystery** — A custom set of values chosen through intuition and spiritual reflection. The assignments are intentional and non-sequential, making this cipher distinct from the others.
+
+**Majestic** — Starts at 3 and increments by 3 for each letter, reaching Z=78 (3×26). This produces results where JKR = 30+33+54 = 117, which simplifies to 9, matching JFK = 30+18+33 = 81, also simplifying to 9.
+
+## Requirements and availability
+
+- **Go version**: 1.21 or later
+- **Dependencies**: None — the library uses only the Go standard library
+- **Module path**: `github.com/andreimerlescu/gematria`
+- **License**: Apache 2.0
+
+Because gematria cipher tables are fixed constants — as unchangeable as the value of Pi — this package requires no future updates once integrated.
+
+<Note>
+  Errors such as integer overflow or invalid input are handled by returning 0, reflecting the numerological principle of harmony over disruption.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Add the package to your Go project with a single command
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get a working gematria calculation running in under a minute
+  </Card>
+  <Card title="Cipher reference" icon="key" href="/ciphers/overview">
+    Explore all six ciphers and their full scoring tables
+  </Card>
+  <Card title="API reference" icon="code" href="/api/from-string">
+    Full documentation of every exported function and method
+  </Card>
+</CardGroup>

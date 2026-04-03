@@ -1,0 +1,228 @@
+---
+title: "Cipher Code Tables"
+description: "Retrieve the full letter-to-value lookup map for any of the six ciphers."
+---
+
+Each cipher in the `gematria` package is backed by an internal `map[string]uint64` that assigns a numeric value to every letter A–Z. The six `Codes` functions expose read-safe copies of those maps.
+
+---
+
+## Functions
+
+### SimpleCodes
+
+```go
+func SimpleCodes() map[string]uint64
+```
+
+Returns the Simple cipher table (A=1 through Z=26).
+
+### JewishCodes
+
+```go
+func JewishCodes() map[string]uint64
+```
+
+Returns the Jewish cipher table (traditional Hebrew-based mapping).
+
+### EnglishCodes
+
+```go
+func EnglishCodes() map[string]uint64
+```
+
+Returns the English cipher table (multiples of 6: A=6 through Z=156).
+
+### MysteryCodes
+
+```go
+func MysteryCodes() map[string]uint64
+```
+
+Returns the Mystery cipher table (spiritually derived constants).
+
+### MajesticCodes
+
+```go
+func MajesticCodes() map[string]uint64
+```
+
+Returns the Majestic cipher table (multiples of 3: A=3 through Z=78).
+
+### EightsCodes
+
+```go
+func EightsCodes() map[string]uint64
+```
+
+Returns the Eights cipher table (A=3, B=5, C=8, then +8 increments through Z=192).
+
+---
+
+## Cloned maps
+
+Every function returns `maps.Clone(...)` of the internal table — a shallow copy. Modifying the returned map does not affect the package's internal state or the scores produced by `NewGematria`.
+
+```go
+table := gematria.EnglishCodes()
+table["A"] = 999 // only affects the local copy
+
+g := gematria.FromString("A")
+fmt.Println(g.English) // still 6 — internal table is unchanged
+```
+
+---
+
+## Map keys
+
+All maps contain 52 entries: uppercase `A`–`Z` and lowercase `a`–`z`. Uppercase and lowercase keys hold identical values.
+
+```go
+table := gematria.SimpleCodes()
+fmt.Println(table["A"]) // 1
+fmt.Println(table["a"]) // 1
+fmt.Println(table["Z"]) // 26
+fmt.Println(table["z"]) // 26
+```
+
+---
+
+## Iterating over a cipher table
+
+```go
+table := gematria.EnglishCodes()
+
+// Collect and sort keys for deterministic output
+letters := make([]string, 0, len(table))
+for k := range table {
+    letters = append(letters, k)
+}
+sort.Strings(letters)
+
+for _, letter := range letters {
+    fmt.Printf("%s = %d\n", letter, table[letter])
+}
+```
+
+---
+
+## Looking up a single character's value
+
+```go
+english := gematria.EnglishCodes()
+simple  := gematria.SimpleCodes()
+
+fmt.Println(english["E"]) // 30
+fmt.Println(simple["E"])  // 5
+```
+
+---
+
+## Cipher value reference
+
+The tables below show values for A–Z across all six ciphers.
+
+<AccordionGroup>
+  <Accordion title="Simple (A=1 … Z=26)">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 1 | N | 14 |
+    | B | 2 | O | 15 |
+    | C | 3 | P | 16 |
+    | D | 4 | Q | 17 |
+    | E | 5 | R | 18 |
+    | F | 6 | S | 19 |
+    | G | 7 | T | 20 |
+    | H | 8 | U | 21 |
+    | I | 9 | V | 22 |
+    | J | 10 | W | 23 |
+    | K | 11 | X | 24 |
+    | L | 12 | Y | 25 |
+    | M | 13 | Z | 26 |
+  </Accordion>
+  <Accordion title="English (A=6 … Z=156)">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 6 | N | 84 |
+    | B | 12 | O | 90 |
+    | C | 18 | P | 96 |
+    | D | 24 | Q | 102 |
+    | E | 30 | R | 108 |
+    | F | 36 | S | 114 |
+    | G | 42 | T | 120 |
+    | H | 48 | U | 126 |
+    | I | 54 | V | 132 |
+    | J | 60 | W | 138 |
+    | K | 66 | X | 144 |
+    | L | 72 | Y | 150 |
+    | M | 78 | Z | 156 |
+  </Accordion>
+  <Accordion title="Jewish">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 1 | N | 40 |
+    | B | 2 | O | 50 |
+    | C | 3 | P | 60 |
+    | D | 4 | Q | 70 |
+    | E | 5 | R | 80 |
+    | F | 6 | S | 90 |
+    | G | 7 | T | 100 |
+    | H | 8 | U | 200 |
+    | I | 9 | V | 700 |
+    | J | 600 | W | 900 |
+    | K | 10 | X | 300 |
+    | L | 20 | Y | 400 |
+    | M | 30 | Z | 500 |
+  </Accordion>
+  <Accordion title="Majestic (A=3 … Z=78)">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 3 | N | 42 |
+    | B | 6 | O | 45 |
+    | C | 9 | P | 47 |
+    | D | 12 | Q | 51 |
+    | E | 15 | R | 54 |
+    | F | 18 | S | 57 |
+    | G | 21 | T | 60 |
+    | H | 24 | U | 63 |
+    | I | 27 | V | 66 |
+    | J | 30 | W | 69 |
+    | K | 33 | X | 72 |
+    | L | 36 | Y | 75 |
+    | M | 39 | Z | 78 |
+  </Accordion>
+  <Accordion title="Mystery">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 369 | N | 900 |
+    | B | 3 | O | 45 |
+    | C | 144 | P | 47 |
+    | D | 6 | Q | 1776 |
+    | E | 17 | R | 639 |
+    | F | 9 | S | 1618 |
+    | G | 22 | T | 60 |
+    | H | 222 | U | 999 |
+    | I | 333 | V | 434 |
+    | J | 300 | W | 99 |
+    | K | 666 | X | 88 |
+    | L | 600 | Y | 66 |
+    | M | 963 | Z | 33 |
+  </Accordion>
+  <Accordion title="Eights (A=3, B=5, C=8, +8 …)">
+    | Letter | Value | Letter | Value |
+    |---|---|---|---|
+    | A | 3 | N | 96 |
+    | B | 5 | O | 104 |
+    | C | 8 | P | 112 |
+    | D | 16 | Q | 120 |
+    | E | 32 | R | 128 |
+    | F | 40 | S | 136 |
+    | G | 48 | T | 144 |
+    | H | 54 | U | 152 |
+    | I | 63 | V | 160 |
+    | J | 69 | W | 168 |
+    | K | 77 | X | 176 |
+    | L | 80 | Y | 184 |
+    | M | 88 | Z | 192 |
+  </Accordion>
+</AccordionGroup>

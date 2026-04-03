@@ -1,0 +1,120 @@
+---
+title: "MajesticGematria"
+description: "Compute a single simplified uint64 from one or more ComboType choices by substituting simplified cipher values and reducing the result."
+---
+
+`MajesticGematria` produces a simplified numerological result from a `Gematria` struct and one or more [`ComboType`](/api/combo-types) choices. It is the computation behind [`Gematria.ReadCombo`](#readcombo).
+
+---
+
+## MajesticGematria
+
+```go
+func MajesticGematria(in Gematria, choices ...ComboType) (out uint64)
+```
+
+For each `ComboType` in `choices`, the function:
+
+1. Takes the string value of the `ComboType` (e.g. `"simple jewish"`).
+2. Simplifies each cipher score in `in` and replaces the cipher name in the string with its simplified value.
+3. Strips spaces from the resulting string and parses it as a `uint64`.
+4. Calls [`Simplify`](/api/simplify) on that number.
+5. Updates `out` with the result and moves to the next choice.
+
+The return value is the result of processing the last `ComboType` in the list.
+
+### Example
+
+```go
+g := gematria.FromString("andrei")
+// g.Simple=51 → Simplify(51)=6
+// g.Jewish=139 → Simplify(139)=4
+
+// CT_SJ = "simple jewish"
+// "simple" → "6", "jewish" → "4"
+// string becomes "6 4" → strip spaces → "64" → Simplify(64)=?
+//   6+4=10 → 1+0=1
+result := gematria.MajesticGematria(g, gematria.CT_SJ)
+fmt.Println(result)
+```
+
+### Multiple choices
+
+When multiple `ComboType` values are passed, each is processed in sequence and the final `out` value is the result from the last choice:
+
+```go
+g := gematria.FromString("andrei")
+
+result := gematria.MajesticGematria(g, gematria.CT_S, gematria.CT_E)
+// Processes CT_S first, then CT_E; returns the result for CT_E
+fmt.Println(result)
+```
+
+<Note>
+When multiple choices are provided, only the result of the **last** `ComboType` is returned. Earlier choices do not accumulate — each one independently updates `out`.
+</Note>
+
+---
+
+## How substitution works
+
+The `ComboType` string value acts as a template. Consider `CT_SJE = "simple jewish english"`:
+
+| Step | Value |
+|---|---|
+| Start | `"simple jewish english"` |
+| Simplify English (306→9), replace `"english"` | `"simple jewish 9"` |
+| Simplify Jewish (139→4), replace `"jewish"` | `"simple 4 9"` |
+| Simplify Simple (51→6), replace `"simple"` | `"6 4 9"` |
+| Strip spaces | `"649"` |
+| Parse as uint64 | `649` |
+| Simplify(649) | `6+4+9 = 19 → 1+9 = 10 → 1+0 = 1` |
+| Return | `1` |
+
+The six cipher names that are recognized for substitution are: `"simple"`, `"jewish"`, `"english"`, `"mystery"`, `"majestic"`, and `"eights"`.
+
+---
+
+## ReadCombo
+
+```go
+func (s Gematria) ReadCombo(ct ...ComboType) uint64
+```
+
+`ReadCombo` is a method on `Gematria` that delegates directly to `MajesticGematria`:
+
+```go
+func (s Gematria) ReadCombo(ct ...ComboType) uint64 {
+    return MajesticGematria(s, ct...)
+}
+```
+
+It provides a convenient call style when you already have a `Gematria` value:
+
+```go
+g := gematria.FromString("andrei")
+
+// Using the package function
+result := gematria.MajesticGematria(g, gematria.CT_SJ)
+
+// Using the method — identical result
+result = g.ReadCombo(gematria.CT_SJ)
+
+// Chain multiple ComboType values
+result = g.ReadCombo(gematria.CT_S, gematria.CT_E, gematria.CT_J)
+```
+
+---
+
+## Difference from Gematria.Combine
+
+| | `Gematria.Combine` | `MajesticGematria` / `ReadCombo` |
+|---|---|---|
+| Input | Single-cipher `ComboType` only | Any `ComboType` |
+| Output | Raw concatenated `uint64` | Simplified `uint64` |
+| Simplification | None | Applied to each cipher before joining, and to the final result |
+| Error handling | Returns `(uint64, error)` | Returns `uint64`; logs errors internally |
+
+<Tip>
+Use `Gematria.Combine` when you want the raw numeric concatenation of specific ciphers. Use `ReadCombo` or `MajesticGematria` when you want the final simplified numerological value.
+</Tip>

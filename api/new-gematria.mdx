@@ -1,0 +1,103 @@
+---
+title: "NewGematria"
+description: "Core function that calculates all six gematria cipher scores for a string and returns an explicit error."
+---
+
+## Overview
+
+`NewGematria` is the primary entry point for computing gematria scores. It sanitizes the input, iterates over each character, looks up its value in each of the six cipher maps, and returns a fully populated [`Gematria`](/api/gematria-struct) struct alongside any error that occurred.
+
+```go
+func NewGematria(data string) (Gematria, error)
+```
+
+## Parameters
+
+<ParamField path="data" type="string" required>
+  The input string to score. The function normalizes this value before processing — see [input processing](#input-processing) below.
+</ParamField>
+
+## Return values
+
+<ResponseField name="Gematria" type="Gematria">
+  A struct with all six cipher fields populated: `Jewish`, `English`, `Simple`, `Mystery`, `Majestic`, and `Eights`. Returns the zero value if an error occurs.
+</ResponseField>
+
+<ResponseField name="error" type="error">
+  Non-nil if any character in the sanitized input cannot be scored. This happens when `characterScores` receives a byte that is not present in the cipher maps.
+</ResponseField>
+
+## Input processing
+
+`NewGematria` applies two normalization steps before scoring:
+
+<Steps>
+  <Step title="Trim whitespace">
+    `strings.TrimSpace` removes leading and trailing whitespace from the input.
+  </Step>
+  <Step title="Strip unsupported characters">
+    The regular expression `[^a-zA-Z\d.\s]` removes any character that is not a letter, digit, period, or whitespace. Special characters, punctuation (other than `.`), and Unicode symbols are all removed.
+  </Step>
+  <Step title="Score each character">
+    Each remaining byte is uppercased and looked up in the six cipher maps (`jewishCodes`, `englishCodes`, `simpleCodes`, `mysteryCodes`, `majesticCodes`, `eightsCodes`). Spaces and periods are skipped. The per-character scores are accumulated into the final totals.
+  </Step>
+</Steps>
+
+## Error conditions
+
+An error is returned when `characterScores` is called with a string that is not exactly one character long. In practice this should not occur after the sanitization steps, but callers should still check the error in production code.
+
+## Usage example
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"github.com/andreimerlescu/gematria"
+)
+
+func main() {
+	g, err := gematria.NewGematria("manifesting three six nine")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("English:", g.English)   // 1602
+	fmt.Println("Jewish:", g.Jewish)     // 1028
+	fmt.Println("Simple:", g.Simple)     // 267
+	fmt.Println("Mystery:", g.Mystery)   // 10668
+	fmt.Println("Majestic:", g.Majestic) // 801
+	fmt.Println("Eights:", g.Eights)     // 1861
+
+	fmt.Print(g)
+	fmt.Println(g.JSON())
+}
+```
+
+## Verified test cases
+
+The following values are taken directly from the test suite in `gematria_test.go`.
+
+| Input | English | Jewish | Simple | Mystery | Majestic | Eights |
+|---|---|---|---|---|---|---|
+| `"andrei"` | 306 | 139 | 51 | 2264 | 153 | 338 |
+| `"manifesting three six nine"` | 1602 | 1028 | 267 | 10668 | 801 | 1861 |
+| `"Jesus Christ Prince of Peace"` | 1602 | 1602 | 267 | 10296 | 799 | 1828 |
+| `"i love yahuah"` | 762 | 1402 | 127 | 3676 | 381 | 889 |
+
+<Note>
+  `"manifesting three six nine"` and `"Jesus Christ Prince of Peace"` share identical English (1602) and Simple (267) scores — a property verified by the test suite.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="FromString" icon="function" href="/api/from-string">
+    Error-suppressing alias for quick use.
+  </Card>
+  <Card title="Gematria struct" icon="brackets-curly" href="/api/gematria-struct">
+    Fields and methods on the returned struct.
+  </Card>
+</CardGroup>

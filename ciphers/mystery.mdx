@@ -1,0 +1,55 @@
+---
+title: "Mystery Cipher"
+description: "A custom spiritual cipher with values drawn from significant numbers: 369, 333, 666, 1776, 1618, and more."
+---
+
+The Mystery cipher uses a custom set of values assembled through spiritual intuition. Each letter was assigned a number that carries its own significance — none of the values follow a simple arithmetic sequence. The cipher was created as a personal expression of numerological meaning.
+
+## Letter values
+
+| Letter | Value | Letter | Value | Letter | Value |
+|--------|-------|--------|-------|--------|-------|
+| A      | 369   | J      | 300   | S      | 1618  |
+| B      | 3     | K      | 666   | T      | 60    |
+| C      | 144   | L      | 600   | U      | 999   |
+| D      | 6     | M      | 963   | V      | 434   |
+| E      | 17    | N      | 900   | W      | 99    |
+| F      | 9     | O      | 45    | X      | 88    |
+| G      | 22    | P      | 47    | Y      | 66    |
+| H      | 222   | Q      | 1776  | Z      | 33    |
+| I      | 333   | R      | 639   |        |       |
+
+## Notable values
+
+Several letters carry values with well-known associations:
+
+| Letter | Value | Significance |
+|--------|-------|--------------|
+| A      | 369   | Tesla's "key to the universe" — 3, 6, 9 |
+| I      | 333   | A repeating-digit number associated with spiritual completeness |
+| K      | 666   | The "Number of the Beast" from Revelation 13:18 |
+| Q      | 1776  | The year of American independence |
+| S      | 1618  | The golden ratio (φ ≈ 1.618) × 1000 |
+| U      | 999   | The inverse of 666; associated with completion |
+
+## Usage
+
+```go
+package main
+
+import (
+    "fmt"
+    "github.com/andreimerlescu/gematria"
+)
+
+func main() {
+    g := gematria.FromString("andrei")
+    fmt.Println(g.Mystery) // 2264
+}
+```
+
+The word "andrei" scores 2264: A(369) + N(900) + D(6) + R(639) + E(17) + I(333) = 2264.
+
+<Note>
+Because many Mystery values are in the hundreds or thousands, Mystery scores are substantially larger than those of other ciphers for the same input. This makes it useful for finding relationships between long phrases and short words that happen to share rare high-value letters.
+</Note>

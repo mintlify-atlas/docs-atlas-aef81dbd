@@ -1,0 +1,90 @@
+---
+title: "Numerological Simplification"
+description: "Reduce gematria scores to their 3-6-9 essence using the Simplify function and methods."
+---
+
+In numerology, large numbers are reduced to their fundamental essence by repeatedly summing their digits until only the digits 3, 6, or 9 remain. This library implements that process through the `Simplify` function and the `Majestic` predicate.
+
+## How simplification works
+
+The `Simplify` function sums the individual digits of a number. If the result still contains digits other than 3, 6, or 9, it sums again — repeating up to 9 times.
+
+**Example: Simplify(1776)**
+
+| Step | Operation | Result |
+|------|-----------|--------|
+| 1 | 1+7+7+6 | 21 |
+| 2 | 2+1 | 3 |
+| Done | 3 is majestic | **3** |
+
+```go
+import "github.com/andreimerlescu/gematria"
+
+result, err := gematria.Simplify(1776)
+// result = 3, err = nil
+```
+
+## The Majestic predicate
+
+`Majestic` returns `true` when every digit of a number is 3, 6, or 9. Simplification stops as soon as this condition is met.
+
+```go
+gematria.Majestic(9, nil)   // true
+gematria.Majestic(369, nil) // true
+gematria.Majestic(306, nil) // false — contains 0
+gematria.Majestic(21, nil)  // false
+```
+
+## Simplifying a Gematria struct
+
+Call `Simplify()` on a `Gematria` value to get a new struct with all six cipher scores simplified at once:
+
+```go
+g := gematria.FromString("andrei")
+// g.English = 306, g.Jewish = 139, g.Simple = 51
+
+simplified := g.Simplify()
+// simplified.English = 9  (3+0+6 = 9)
+// simplified.Jewish  = 3  (1+3+9 = 13 → 1+3 = 4... iterates until majestic)
+// simplified.Simple  = 6  (5+1 = 6)
+```
+
+## Individual simplified values
+
+Each cipher has its own method that returns just the simplified `uint64`, discarding the error:
+
+```go
+g := gematria.FromString("andrei")
+
+fmt.Println(g.SimplifiedEnglish())  // 9
+fmt.Println(g.SimplifiedJewish())   // 3 (or 6, depending on iteration)
+fmt.Println(g.SimplifiedSimple())   // 6
+fmt.Println(g.SimplifiedMystery())  // result of simplifying 2264
+fmt.Println(g.SimplifiedMajestic()) // result of simplifying 153
+fmt.Println(g.SimplifiedEights())   // result of simplifying 338
+```
+
+<Note>
+  All `SimplifiedXxx()` methods discard any error and return `0` if simplification fails. Use the package-level `Simplify()` function directly if you need explicit error handling.
+</Note>
+
+## Reference
+
+| Method | Returns |
+|--------|---------|
+| `g.Simplify()` | New `Gematria` with all fields simplified |
+| `g.SimplifiedEnglish()` | Simplified English score |
+| `g.SimplifiedJewish()` | Simplified Jewish score |
+| `g.SimplifiedSimple()` | Simplified Simple score |
+| `g.SimplifiedMystery()` | Simplified Mystery score |
+| `g.SimplifiedMajestic()` | Simplified Majestic score |
+| `g.SimplifiedEights()` | Simplified Eights score |
+
+<CardGroup cols={2}>
+  <Card title="Simplify & Majestic API" icon="function" href="/api/simplify">
+    Package-level Simplify and Majestic function reference
+  </Card>
+  <Card title="Combination Methods" icon="link" href="/guides/combinations">
+    Combine multiple cipher scores into composite numbers
+  </Card>
+</CardGroup>
